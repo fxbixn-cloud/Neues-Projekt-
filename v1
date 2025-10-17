@@ -1,0 +1,44 @@
+import os
+import shutil
+
+# === Einstellungen ===
+source_folder = os.path.expanduser("~/Downloads")  # Ordner, den du aufräumen willst
+target_folder = os.path.expanduser("~/Downloads/Sorted")  # Zielordner für sortierte Dateien
+
+# Dateitypen und Zielordner
+file_types = {
+    "Bilder": [".jpg", ".jpeg", ".png", ".gif"],
+    "Dokumente": [".pdf", ".docx", ".txt", ".xlsx"],
+    "Videos": [".mp4", ".mov", ".avi"],
+    "Musik": [".mp3", ".wav", ".flac"],
+    "Archive": [".zip", ".rar", ".7z"],
+    "Code": [".py", ".js", ".html", ".css", ".json"]
+}
+
+# === Hauptlogik ===
+def organize_files():
+    if not os.path.exists(target_folder):
+        os.makedirs(target_folder)
+
+    for filename in os.listdir(source_folder):
+        filepath = os.path.join(source_folder, filename)
+        if os.path.isfile(filepath):
+            _, ext = os.path.splitext(filename)
+            moved = False
+            for folder, extensions in file_types.items():
+                if ext.lower() in extensions:
+                    dest_folder = os.path.join(target_folder, folder)
+                    os.makedirs(dest_folder, exist_ok=True)
+                    shutil.move(filepath, os.path.join(dest_folder, filename))
+                    print(f"📁 Verschoben: {filename} → {folder}")
+                    moved = True
+                    break
+            if not moved:
+                other_folder = os.path.join(target_folder, "Sonstiges")
+                os.makedirs(other_folder, exist_ok=True)
+                shutil.move(filepath, os.path.join(other_folder, filename))
+                print(f"📦 Verschoben: {filename} → Sonstiges")
+
+if __name__ == "__main__":
+    organize_files()
+    print("\n✅ Fertig! Alle Dateien wurden sortiert.")
